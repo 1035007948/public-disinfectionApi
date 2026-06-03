@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+*.log
+logs/
+.DS_Store
+coverage/
+*.lcov
+.idea/
+.vscode/
+*.swp
+*.swo

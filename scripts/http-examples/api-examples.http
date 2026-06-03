@@ -1,0 +1,338 @@
+@baseUrl = http://localhost:3000
+@apiUrl = {{baseUrl}}/api
+
+### 健康检查
+GET {{baseUrl}}/health
+
+### 获取 API 信息
+GET {{baseUrl}}/
+
+### ==================== 消毒区域接口 ====================
+
+### 获取消毒区域列表
+GET {{apiUrl}}/areas
+
+### 获取消毒区域列表（带筛选）
+GET {{apiUrl}}/areas?status=active&area_level=level_1
+
+### 创建消毒区域
+POST {{apiUrl}}/areas
+Content-Type: application/json
+
+{
+  "area_code": "AREA-NEW-001",
+  "area_name": "新消毒区域",
+  "area_level": "level_2",
+  "frequency_per_day": 3,
+  "responsible_person": "王护士长",
+  "location": "住院部5楼"
+}
+
+### 获取消毒区域详情
+GET {{apiUrl}}/areas/{{areaId}}
+
+### 更新消毒区域
+PUT {{apiUrl}}/areas/{{areaId}}
+Content-Type: application/json
+
+{
+  "area_name": "更新后的区域名称",
+  "frequency_per_day": 4
+}
+
+### 更新消毒区域状态
+PATCH {{apiUrl}}/areas/{{areaId}}/status
+Content-Type: application/json
+
+{
+  "status": "inactive"
+}
+
+### ==================== 执行计划接口 ====================
+
+### 获取执行计划列表
+GET {{apiUrl}}/plans
+
+### 获取执行计划列表（带日期筛选）
+GET {{apiUrl}}/plans?start_date=2024-01-01&end_date=2024-01-31
+
+### 创建执行计划
+POST {{apiUrl}}/plans
+Content-Type: application/json
+
+{
+  "area_id": "{{areaId}}",
+  "plan_date": "2024-01-20",
+  "time_slot": "morning",
+  "executor": "张三"
+}
+
+### 批量导入执行计划
+POST {{apiUrl}}/plans/batch-import
+Content-Type: application/json
+
+{
+  "plans": [
+    {
+      "area_id": "{{areaId}}",
+      "plan_date": "2024-01-21",
+      "time_slot": "morning",
+      "executor": "张三"
+    },
+    {
+      "area_id": "{{areaId}}",
+      "plan_date": "2024-01-21",
+      "time_slot": "afternoon",
+      "executor": "李四"
+    }
+  ]
+}
+
+### 复核执行计划
+PATCH {{apiUrl}}/plans/{{planId}}/review
+Content-Type: application/json
+
+{
+  "review_result": "passed",
+  "review_comment": "执行符合规范"
+}
+
+### ==================== 消毒物料接口 ====================
+
+### 获取消毒物料列表
+GET {{apiUrl}}/materials
+
+### 获取消毒物料列表（带筛选）
+GET {{apiUrl}}/materials?status=active&is_expired=false
+
+### 获取即将过期物料
+GET {{apiUrl}}/materials/expiring?days=30
+
+### 创建消毒物料
+POST {{apiUrl}}/materials
+Content-Type: application/json
+
+{
+  "material_code": "MAT-NEW-001",
+  "material_name": "新消毒液",
+  "batch_number": "BATCH-2024-NEW",
+  "production_date": "2024-01-01",
+  "expiration_date": "2024-12-31",
+  "quantity": 200,
+  "unit": "瓶",
+  "responsible_person": "刘后勤",
+  "supplier": "医用消毒用品公司"
+}
+
+### 更新消毒物料
+PUT {{apiUrl}}/materials/{{materialId}}
+Content-Type: application/json
+
+{
+  "quantity": 180
+}
+
+### ==================== 留痕记录接口 ====================
+
+### 获取留痕记录列表
+GET {{apiUrl}}/trace-records
+
+### 获取留痕记录列表（带筛选）
+GET {{apiUrl}}/trace-records?status=normal&start_date=2024-01-01&end_date=2024-01-31
+
+### 创建留痕记录
+POST {{apiUrl}}/trace-records
+Content-Type: application/json
+
+{
+  "area_id": "{{areaId}}",
+  "plan_id": "{{planId}}",
+  "material_id": "{{materialId}}",
+  "executor": "张三",
+  "execution_time": "2024-01-20T08:30:00Z",
+  "material_batch": "BATCH-2024-NEW",
+  "quantity_used": 5,
+  "review_result": "passed",
+  "notes": "消毒执行正常"
+}
+
+### 获取异常聚合
+GET {{apiUrl}}/trace-records/anomalies?start_date=2024-01-01&end_date=2024-01-31
+
+### ==================== 复核任务接口 ====================
+
+### 获取复核任务列表
+GET {{apiUrl}}/review-tasks
+
+### 获取复核任务历史记录
+GET {{apiUrl}}/review-tasks/history?start_date=2024-01-01&end_date=2024-01-31
+
+### 创建复核任务
+POST {{apiUrl}}/review-tasks
+Content-Type: application/json
+
+{
+  "area_id": "{{areaId}}",
+  "record_id": "{{recordId}}",
+  "task_name": "ICU区域消毒复核",
+  "reviewer": "质控专员李",
+  "scheduled_date": "2024-01-20"
+}
+
+### 更新复核任务
+PUT {{apiUrl}}/review-tasks/{{taskId}}
+Content-Type: application/json
+
+{
+  "status": "in_progress",
+  "notes": "正在复核中"
+}
+
+### ==================== 异常照片备注接口 ====================
+
+### 获取异常照片备注列表
+GET {{apiUrl}}/anomaly-photos
+
+### 创建异常照片备注
+POST {{apiUrl}}/anomaly-photos
+Content-Type: application/json
+
+{
+  "record_id": "{{recordId}}",
+  "photo_url": "https://example.com/photos/anomaly-001.jpg",
+  "risk_level": "high",
+  "description": "发现消毒不彻底区域",
+  "reported_by": "质控专员李"
+}
+
+### 处理结论
+PATCH {{apiUrl}}/anomaly-photos/{{photoId}}/conclusion
+Content-Type: application/json
+
+{
+  "conclusion": "已要求重新消毒",
+  "handled_by": "后勤主管王",
+  "handled_at": "2024-01-20T10:00:00Z"
+}
+
+### ==================== 整改项接口 ====================
+
+### 获取整改项列表
+GET {{apiUrl}}/rectification-items
+
+### 创建整改项
+POST {{apiUrl}}/rectification-items
+Content-Type: application/json
+
+{
+  "area_id": "{{areaId}}",
+  "item_name": "ICU消毒频次不足整改",
+  "batch_number": "BATCH-2024-001",
+  "discovery_time": "2024-01-20T09:00:00Z",
+  "discovered_by": "质控专员李",
+  "rectification_level": "level_2",
+  "description": "连续两天消毒记录缺失"
+}
+
+### 更新整改项状态
+PATCH {{apiUrl}}/rectification-items/{{itemId}}/status
+Content-Type: application/json
+
+{
+  "status": "in_progress",
+  "assigned_to": "保洁组长赵"
+}
+
+### ==================== 规则配置接口 ====================
+
+### 获取规则列表
+GET {{apiUrl}}/rules
+
+### 创建规则
+POST {{apiUrl}}/rules
+Content-Type: application/json
+
+{
+  "rule_code": "RULE-COMPLETE-001",
+  "rule_name": "留痕完整性规则",
+  "rule_type": "completeness",
+  "description": "留痕记录必须包含执行人、时间、物料批次和复核结果",
+  "parameters": {
+    "required_fields": ["executor", "execution_time", "material_batch", "review_result"]
+  }
+}
+
+### 启停规则
+PATCH {{apiUrl}}/rules/{{ruleId}}/toggle
+Content-Type: application/json
+
+{
+  "is_active": false
+}
+
+### ==================== 领域计算接口 ====================
+
+### 计算计划完成率
+POST {{apiUrl}}/calculate/completion-rate
+Content-Type: application/json
+
+{
+  "date_from": "2024-01-01",
+  "date_to": "2024-01-31"
+}
+
+### 计算留痕完整率
+POST {{apiUrl}}/calculate/integrity-rate
+Content-Type: application/json
+
+{
+  "date_from": "2024-01-01",
+  "date_to": "2024-01-31"
+}
+
+### 计算整改闭环时长
+POST {{apiUrl}}/calculate/rectification-duration
+Content-Type: application/json
+
+{
+  "date_from": "2024-01-01",
+  "date_to": "2024-01-31"
+}
+
+### 计算物料消耗
+POST {{apiUrl}}/calculate/material-consumption
+Content-Type: application/json
+
+{
+  "date_from": "2024-01-01",
+  "date_to": "2024-01-31"
+}
+
+### ==================== 统计汇总接口 ====================
+
+### 获取总览统计
+GET {{apiUrl}}/statistics/overview
+
+### 获取区域统计汇总
+GET {{apiUrl}}/statistics/area-summary
+
+### 获取物料统计汇总
+GET {{apiUrl}}/statistics/material-summary
+
+### ==================== 导出接口 ====================
+
+### 导出 CSV
+GET {{apiUrl}}/export/csv?type=areas
+
+### 导出 JSON
+GET {{apiUrl}}/export/json?type=trace-records&start_date=2024-01-01&end_date=2024-01-31
+
+### ==================== 审计接口 ====================
+
+### 获取审计日志
+GET {{apiUrl}}/audit/logs?start_date=2024-01-01&end_date=2024-01-31
+
+### ==================== Seed 重置接口 ====================
+
+### 重置种子数据
+POST {{apiUrl}}/seed/reset

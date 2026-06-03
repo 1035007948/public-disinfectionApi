@@ -1,0 +1,10 @@
+export { BaseRepository } from './base.repository';
+export { DisinfectionAreaRepository } from './disinfection-area.repository';
+export { ExecutionPlanRepository } from './execution-plan.repository';
+export { DisinfectionMaterialRepository } from './disinfection-material.repository';
+export { TraceRecordRepository } from './trace-record.repository';
+export { ReviewTaskRepository } from './review-task.repository';
+export { AnomalyPhotoRepository } from './anomaly-photo.repository';
+export { RectificationItemRepository } from './rectification-item.repository';
+export { RuleRepository } from './rule.repository';
+export { AuditLogRepository } from './audit-log.repository';
